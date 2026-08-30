@@ -272,36 +272,35 @@
   }
 
   function detectCollision(ball) {
-    const ballRect = {
-      left: ball.x - TILE_SIZE / 2,
-      right: ball.x + TILE_SIZE / 2,
-      top: ball.y - TILE_SIZE / 2,
-      bottom: ball.y + TILE_SIZE / 2
-    };
-    grid.forEach((tile, idx) => {
-      const tileRect = {
-        left: tile.x,
-        right: tile.x + TILE_SIZE,
-        top: tile.y,
-        bottom: tile.y + TILE_SIZE
-      };
-      if (
-          ballRect.right > tileRect.left &&
-          ballRect.left < tileRect.right &&
-          ballRect.bottom > tileRect.top &&
-          ballRect.top < tileRect.bottom &&
-          ownership[idx] !== (ball === balls[0] ? 0 : 1)
-      ) {
-        ownership[idx] = ball === balls[0] ? 0 : 1;
-        const dx = ball.x - (tile.x + TILE_SIZE / 2);
-        const dy = ball.y - (tile.y + TILE_SIZE / 2);
+    const owner = ball === balls[0] ? 0 : 1;
+    const left = ball.x - TILE_SIZE / 2;
+    const right = ball.x + TILE_SIZE / 2;
+    const top = ball.y - TILE_SIZE / 2;
+    const bottom = ball.y + TILE_SIZE / 2;
+
+    // The ball is exactly one tile wide, so its bounding box can only ever
+    // overlap a 2x2 block of tiles. Derive that block directly from the
+    // coordinates instead of scanning the whole grid every frame.
+    const colStart = Math.max(0, Math.floor(left / TILE_SIZE));
+    const colEnd = Math.min(gridWidth - 1, Math.ceil(right / TILE_SIZE) - 1);
+    const rowStart = Math.max(0, Math.floor(top / TILE_SIZE));
+    const rowEnd = Math.min(gridHeight - 1, Math.ceil(bottom / TILE_SIZE) - 1);
+
+    for (let row = rowStart; row <= rowEnd; row++) {
+      for (let col = colStart; col <= colEnd; col++) {
+        const idx = row * gridWidth + col;
+        if (ownership[idx] === owner) continue;
+
+        ownership[idx] = owner;
+        const dx = ball.x - (col * TILE_SIZE + TILE_SIZE / 2);
+        const dy = ball.y - (row * TILE_SIZE + TILE_SIZE / 2);
         if (Math.abs(dx) > Math.abs(dy)) {
           ball.vx = -ball.vx;
         } else {
           ball.vy = -ball.vy;
         }
       }
-    });
+    }
   }
 
   function checkBoundaries(ball) {
