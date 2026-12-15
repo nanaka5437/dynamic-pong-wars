@@ -4,6 +4,8 @@ A playable, customizable version of [Pong Wars](https://github.com/vnglst/pong-w
 
 **Play it now:** [markodenic.tech/dynamic-pong-wars](https://markodenic.tech/dynamic-pong-wars)
 
+**This fork:** [nanaka5437.github.io/dynamic-pong-wars](https://nanaka5437.github.io/dynamic-pong-wars/)
+
 ---
 
 ### Features
